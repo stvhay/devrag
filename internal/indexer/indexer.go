@@ -83,10 +83,10 @@ func (idx *Indexer) IndexFile(filePath string) error {
 
 	fmt.Fprintf(os.Stderr, "[INFO] Parsed %d chunks\n", len(chunks))
 
-	// Vectorize chunks
+	// Vectorize chunks with passage prefix for e5 asymmetric retrieval
 	texts := make([]string, len(chunks))
 	for i, chunk := range chunks {
-		texts[i] = chunk.Content
+		texts[i] = "passage: " + chunk.Content
 	}
 
 	vectors, err := idx.embedder.EmbedBatch(texts)
@@ -179,10 +179,10 @@ func (idx *Indexer) IndexCodeFile(filePath string) error {
 
 	fmt.Fprintf(os.Stderr, "[INFO] Extracted %d symbols\n", len(chunks))
 
-	// Generate embeddings using formatted text
+	// Generate embeddings using formatted text with passage prefix for e5 asymmetric retrieval
 	texts := make([]string, len(chunks))
 	for i, chunk := range chunks {
-		texts[i] = chunk.GetEmbeddingText()
+		texts[i] = "passage: " + chunk.GetEmbeddingText()
 	}
 
 	vectors, err := idx.embedder.EmbedBatch(texts)

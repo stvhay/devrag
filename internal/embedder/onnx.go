@@ -87,11 +87,12 @@ func NewONNXEmbedder(modelPath string, device Device) (*ONNXEmbedder, error) {
 	}, nil
 }
 
-// Embed embeds a single text
+// Embed embeds a single text (used for search queries)
+// E5 models require "query: " prefix for queries to enable asymmetric retrieval
 func (e *ONNXEmbedder) Embed(text string) ([]float32, error) {
-	// Add query prefix for e5 models (improves search quality)
-	// For documents, no prefix is needed
-	// text = "query: " + text
+	// Add query prefix for e5 models - required for proper asymmetric retrieval
+	// See: https://huggingface.co/intfloat/multilingual-e5-small
+	text = "query: " + text
 
 	// Tokenize the text
 	inputIDs32, attentionMask32, err := e.tokenizer.TokenizeWithAttentionMask(text)
