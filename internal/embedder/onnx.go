@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"runtime"
 
 	ort "github.com/yalue/onnxruntime_go"
 )
@@ -17,9 +18,17 @@ type ONNXEmbedder struct {
 	maxLength  int
 }
 
-// NewONNXEmbedder creates a new ONNX embedder
-func NewONNXEmbedder(modelPath string, device Device) (*ONNXEmbedder, error) {
+// NewONNXEmbedder creates a new ONNX embedder with specified dimensions
+func NewONNXEmbedder(modelPath string, device Device, dimensions int) (*ONNXEmbedder, error) {
 	fmt.Fprintf(os.Stderr, "[INFO] Initializing ONNX Runtime (%s)...\n", device)
+
+	// Set shared library path before initializing
+	// The library searches for onnxruntime in standard locations, but we can help it
+	// by checking common locations and the bundled library in the Go module cache
+	if libPath := findONNXRuntimeLibrary(); libPath != "" {
+		fmt.Fprintf(os.Stderr, "[INFO] Using ONNX Runtime library: %s\n", libPath)
+		ort.SetSharedLibraryPath(libPath)
+	}
 
 	// Initialize ONNX Runtime
 	if err := ort.InitializeEnvironment(); err != nil {
@@ -82,7 +91,7 @@ func NewONNXEmbedder(modelPath string, device Device) (*ONNXEmbedder, error) {
 		tokenizer:  tokenizer,
 		device:     device,
 		modelDir:   modelDir,
-		outputDim:  384, // multilingual-e5-small output dimension
+		outputDim:  dimensions,
 		maxLength:  512,
 	}, nil
 }
@@ -268,4 +277,53 @@ func (e *ONNXEmbedder) Close() error {
 	// Note: DestroyEnvironment should be called when the application exits
 	// ort.DestroyEnvironment()
 	return nil
+}
+
+// findONNXRuntimeLibrary searches for the ONNX Runtime shared library
+func findONNXRuntimeLibrary() string {
+	// Determine library name based on OS and architecture
+	var libName string
+	switch runtime.GOOS {
+	case "darwin":
+		libName = fmt.Sprintf("onnxruntime_%s.dylib", runtime.GOARCH)
+	case "linux":
+		libName = fmt.Sprintf("onnxruntime_%s.so", runtime.GOARCH)
+	case "windows":
+		libName = "onnxruntime.dll"
+	default:
+		return ""
+	}
+
+	// Search paths in order of preference
+	searchPaths := []string{
+		// Current directory
+		libName,
+		// Relative to executable
+		filepath.Join(".", libName),
+		// Common system locations
+		filepath.Join("/usr/local/lib", libName),
+		filepath.Join("/opt/homebrew/lib", libName),
+	}
+
+	// Add Go module cache location (where onnxruntime_go bundles the library)
+	if gopath := os.Getenv("GOPATH"); gopath != "" {
+		searchPaths = append(searchPaths,
+			filepath.Join(gopath, "pkg/mod/github.com/yalue/onnxruntime_go@v1.21.0/test_data", libName),
+		)
+	}
+	// Also check default GOPATH
+	if home, err := os.UserHomeDir(); err == nil {
+		searchPaths = append(searchPaths,
+			filepath.Join(home, "go/pkg/mod/github.com/yalue/onnxruntime_go@v1.21.0/test_data", libName),
+		)
+	}
+
+	// Return first existing path
+	for _, p := range searchPaths {
+		if _, err := os.Stat(p); err == nil {
+			return p
+		}
+	}
+
+	return ""
 }

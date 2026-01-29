@@ -36,7 +36,7 @@ func TestEndToEnd_FirstRun(t *testing.T) {
 	cfg.DBPath = dbPath
 	cfg.ChunkSize = 100
 
-	db, err := vectordb.Init(dbPath)
+	db, err := vectordb.Init(dbPath, cfg.Model.Dimensions)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -97,7 +97,7 @@ func TestEndToEnd_Reindex(t *testing.T) {
 	cfg.DocumentPatterns = []string{testDir}
 	cfg.DBPath = dbPath
 
-	db, err := vectordb.Init(dbPath)
+	db, err := vectordb.Init(dbPath, cfg.Model.Dimensions)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -168,7 +168,7 @@ func TestEndToEnd_MultipleFiles(t *testing.T) {
 	cfg.DocumentPatterns = []string{testDir}
 	cfg.DBPath = dbPath
 
-	db, err := vectordb.Init(dbPath)
+	db, err := vectordb.Init(dbPath, cfg.Model.Dimensions)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -232,7 +232,7 @@ func TestEndToEnd_DeleteDocument(t *testing.T) {
 	cfg.DocumentPatterns = []string{testDir}
 	cfg.DBPath = dbPath
 
-	db, err := vectordb.Init(dbPath)
+	db, err := vectordb.Init(dbPath, cfg.Model.Dimensions)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -305,7 +305,7 @@ func TestEndToEnd_Sync(t *testing.T) {
 	cfg.DocumentPatterns = []string{testDir}
 	cfg.DBPath = dbPath
 
-	db, err := vectordb.Init(dbPath)
+	db, err := vectordb.Init(dbPath, cfg.Model.Dimensions)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -380,7 +380,7 @@ func TestEndToEnd_EmptyDirectory(t *testing.T) {
 	cfg.DocumentPatterns = []string{testDir}
 	cfg.DBPath = dbPath
 
-	db, err := vectordb.Init(dbPath)
+	db, err := vectordb.Init(dbPath, cfg.Model.Dimensions)
 	if err != nil {
 		t.Fatal(err)
 	}

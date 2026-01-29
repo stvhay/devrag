@@ -51,7 +51,7 @@ func main() {
 
 	// 2. Download model files if needed
 	modelDir := "models"
-	if err := embedder.DownloadModelFiles(modelDir); err != nil {
+	if err := embedder.DownloadModelFiles(modelDir, cfg.Model.Name); err != nil {
 		fmt.Fprintf(os.Stderr, "[FATAL] Failed to download model files: %v\n", err)
 		os.Exit(1)
 	}
@@ -70,8 +70,8 @@ func main() {
 		}
 	}
 
-	// Initialize database
-	db, err := vectordb.Init(cfg.DBPath)
+	// Initialize database with embedding dimensions
+	db, err := vectordb.Init(cfg.DBPath, cfg.Model.Dimensions)
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "[FATAL] Failed to initialize database: %v\n", err)
 		os.Exit(1)
@@ -82,9 +82,13 @@ func main() {
 	// Note: Model file is required for production use
 	// For testing purposes, we'll use mock embedder if model is not available
 	var emb embedder.Embedder
-	modelPath := "models/multilingual-e5-small/model.onnx"
+	modelPath, err := embedder.GetModelPath(modelDir, cfg.Model.Name)
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "[FATAL] Failed to get model path: %v\n", err)
+		os.Exit(1)
+	}
 	if _, err := os.Stat(modelPath); err == nil {
-		emb, err = embedder.NewONNXEmbedder(modelPath, device)
+		emb, err = embedder.NewONNXEmbedder(modelPath, device, cfg.Model.Dimensions)
 		if err != nil {
 			fmt.Fprintf(os.Stderr, "[FATAL] Failed to initialize embedder: %v\n", err)
 			os.Exit(1)

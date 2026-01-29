@@ -8,34 +8,29 @@ import (
 	"path/filepath"
 )
 
-const (
-	modelURL      = "https://huggingface.co/intfloat/multilingual-e5-small/resolve/main/onnx/model.onnx"
-	tokenizerURL  = "https://huggingface.co/intfloat/multilingual-e5-small/resolve/main/tokenizer.json"
-	configURL     = "https://huggingface.co/intfloat/multilingual-e5-small/resolve/main/config.json"
-	specialTokensURL = "https://huggingface.co/intfloat/multilingual-e5-small/resolve/main/special_tokens_map.json"
-	tokenizerConfigURL = "https://huggingface.co/intfloat/multilingual-e5-small/resolve/main/tokenizer_config.json"
-)
-
 // DownloadModelFiles downloads model files from Hugging Face if they don't exist
-func DownloadModelFiles(modelDir string) error {
-	fmt.Fprintf(os.Stderr, "[INFO] Checking model files in %s...\n", modelDir)
+// modelDir is the base models directory, modelName is used to look up URLs
+func DownloadModelFiles(modelDir, modelName string) error {
+	// Get model info from registry
+	modelInfo, err := GetModelInfo(modelName)
+	if err != nil {
+		return err
+	}
+
+	// Model files go in a subdirectory named after the model
+	modelPath := filepath.Join(modelDir, modelInfo.GetModelDir())
+	fmt.Fprintf(os.Stderr, "[INFO] Checking model files in %s...\n", modelPath)
 
 	// Create models directory if it doesn't exist
-	if err := os.MkdirAll(modelDir, 0755); err != nil {
+	if err := os.MkdirAll(modelPath, 0755); err != nil {
 		return fmt.Errorf("failed to create models directory: %w", err)
 	}
 
-	files := map[string]string{
-		"model.onnx":               modelURL,
-		"tokenizer.json":           tokenizerURL,
-		"config.json":              configURL,
-		"special_tokens_map.json":  specialTokensURL,
-		"tokenizer_config.json":    tokenizerConfigURL,
-	}
+	files := modelInfo.GetModelURLs()
 
 	needsDownload := false
 	for filename := range files {
-		path := filepath.Join(modelDir, filename)
+		path := filepath.Join(modelPath, filename)
 		if _, err := os.Stat(path); os.IsNotExist(err) {
 			needsDownload = true
 			break
@@ -47,11 +42,11 @@ func DownloadModelFiles(modelDir string) error {
 		return nil
 	}
 
-	fmt.Fprintf(os.Stderr, "[INFO] Downloading model files from Hugging Face...\n")
-	fmt.Fprintf(os.Stderr, "[INFO] This is a one-time download (~450MB), please wait...\n")
+	fmt.Fprintf(os.Stderr, "[INFO] Downloading %s from Hugging Face...\n", modelName)
+	fmt.Fprintf(os.Stderr, "[INFO] This is a one-time download, please wait...\n")
 
 	for filename, url := range files {
-		path := filepath.Join(modelDir, filename)
+		path := filepath.Join(modelPath, filename)
 
 		// Skip if file already exists
 		if _, err := os.Stat(path); err == nil {
@@ -68,6 +63,15 @@ func DownloadModelFiles(modelDir string) error {
 
 	fmt.Fprintf(os.Stderr, "[INFO] Model download complete!\n")
 	return nil
+}
+
+// GetModelPath returns the full path to the model.onnx file for a given model
+func GetModelPath(modelDir, modelName string) (string, error) {
+	modelInfo, err := GetModelInfo(modelName)
+	if err != nil {
+		return "", err
+	}
+	return filepath.Join(modelDir, modelInfo.GetModelDir(), "model.onnx"), nil
 }
 
 // downloadFile downloads a file from URL to destination with progress

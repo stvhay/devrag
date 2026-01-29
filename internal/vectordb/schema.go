@@ -1,6 +1,9 @@
 package vectordb
 
-const schemaSQL = `
+import "fmt"
+
+// baseSchemaSQL contains table definitions that don't depend on dimensions
+const baseSchemaSQL = `
 CREATE TABLE IF NOT EXISTS documents (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     filename TEXT NOT NULL UNIQUE,
@@ -19,10 +22,6 @@ CREATE TABLE IF NOT EXISTS chunks (
 );
 
 CREATE INDEX IF NOT EXISTS idx_document_id ON chunks(document_id);
-
-CREATE VIRTUAL TABLE IF NOT EXISTS vec_chunks USING vec0(
-    embedding FLOAT[384]
-);
 
 CREATE TABLE IF NOT EXISTS code_metadata (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -72,4 +71,17 @@ CREATE TABLE IF NOT EXISTS word_mapping (
 CREATE INDEX IF NOT EXISTS idx_word_source ON word_mapping(source_word);
 CREATE INDEX IF NOT EXISTS idx_word_target ON word_mapping(target_word);
 CREATE INDEX IF NOT EXISTS idx_word_lang ON word_mapping(source_lang);
+
+CREATE TABLE IF NOT EXISTS db_metadata (
+    key TEXT PRIMARY KEY,
+    value TEXT NOT NULL
+);
 `
+
+// vecChunksSchemaSQL generates the vec_chunks virtual table with specified dimensions
+func vecChunksSchemaSQL(dimensions int) string {
+	return fmt.Sprintf(`
+CREATE VIRTUAL TABLE IF NOT EXISTS vec_chunks USING vec0(
+    embedding FLOAT[%d]
+);`, dimensions)
+}

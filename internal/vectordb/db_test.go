@@ -5,10 +5,12 @@ import (
 	"time"
 )
 
+const testDimensions = 384
+
 func TestInit(t *testing.T) {
 	dbPath := t.TempDir() + "/test.db"
 
-	db, err := Init(dbPath)
+	db, err := Init(dbPath, testDimensions)
 	if err != nil {
 		t.Fatalf("Init failed: %v", err)
 	}
@@ -45,7 +47,7 @@ func TestInit(t *testing.T) {
 func TestListDocuments_Empty(t *testing.T) {
 	dbPath := t.TempDir() + "/test.db"
 
-	db, err := Init(dbPath)
+	db, err := Init(dbPath, testDimensions)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -64,7 +66,7 @@ func TestListDocuments_Empty(t *testing.T) {
 func TestListDocuments_WithData(t *testing.T) {
 	dbPath := t.TempDir() + "/test.db"
 
-	db, err := Init(dbPath)
+	db, err := Init(dbPath, testDimensions)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -109,7 +111,7 @@ func TestListDocuments_WithData(t *testing.T) {
 func TestDeleteDocument(t *testing.T) {
 	dbPath := t.TempDir() + "/test.db"
 
-	db, err := Init(dbPath)
+	db, err := Init(dbPath, testDimensions)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -141,7 +143,7 @@ func TestDeleteDocument(t *testing.T) {
 func TestDeleteDocument_NotFound(t *testing.T) {
 	dbPath := t.TempDir() + "/test.db"
 
-	db, err := Init(dbPath)
+	db, err := Init(dbPath, testDimensions)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -170,7 +172,7 @@ func (c testChunk) GetPosition() int {
 func TestInsertDocument(t *testing.T) {
 	dbPath := t.TempDir() + "/test.db"
 
-	db, err := Init(dbPath)
+	db, err := Init(dbPath, testDimensions)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -233,7 +235,7 @@ func TestInsertDocument(t *testing.T) {
 func TestInsertDocument_MismatchedCounts(t *testing.T) {
 	dbPath := t.TempDir() + "/test.db"
 
-	db, err := Init(dbPath)
+	db, err := Init(dbPath, testDimensions)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -257,7 +259,7 @@ func TestInsertDocument_MismatchedCounts(t *testing.T) {
 func TestInsertDocument_Reindex(t *testing.T) {
 	dbPath := t.TempDir() + "/test.db"
 
-	db, err := Init(dbPath)
+	db, err := Init(dbPath, testDimensions)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -336,7 +338,7 @@ func TestSerializeVector(t *testing.T) {
 func TestClose(t *testing.T) {
 	dbPath := t.TempDir() + "/test.db"
 
-	db, err := Init(dbPath)
+	db, err := Init(dbPath, testDimensions)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -355,7 +357,7 @@ func TestClose(t *testing.T) {
 
 func TestInit_InvalidPath(t *testing.T) {
 	// Try to create database in non-existent directory
-	_, err := Init("/nonexistent/path/test.db")
+	_, err := Init("/nonexistent/path/test.db", testDimensions)
 	if err == nil {
 		t.Error("Expected error for invalid path, got nil")
 	}
@@ -364,7 +366,7 @@ func TestInit_InvalidPath(t *testing.T) {
 func TestDeleteDocument_CascadeChunks(t *testing.T) {
 	dbPath := t.TempDir() + "/test.db"
 
-	db, err := Init(dbPath)
+	db, err := Init(dbPath, testDimensions)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -436,7 +438,7 @@ func makeTestEmbedding(seed float32) []float32 {
 func TestSearchWithFilter_NoFilter(t *testing.T) {
 	dbPath := t.TempDir() + "/test.db"
 
-	db, err := Init(dbPath)
+	db, err := Init(dbPath, testDimensions)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -461,7 +463,7 @@ func TestSearchWithFilter_NoFilter(t *testing.T) {
 func TestSearchWithFilter_DirectoryFilter(t *testing.T) {
 	dbPath := t.TempDir() + "/test.db"
 
-	db, err := Init(dbPath)
+	db, err := Init(dbPath, testDimensions)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -494,7 +496,7 @@ func TestSearchWithFilter_DirectoryFilter(t *testing.T) {
 func TestSearchWithFilter_FilePatternFilter(t *testing.T) {
 	dbPath := t.TempDir() + "/test.db"
 
-	db, err := Init(dbPath)
+	db, err := Init(dbPath, testDimensions)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -520,7 +522,7 @@ func TestSearchWithFilter_FilePatternFilter(t *testing.T) {
 func TestSearchWithFilter_CombinedFilters(t *testing.T) {
 	dbPath := t.TempDir() + "/test.db"
 
-	db, err := Init(dbPath)
+	db, err := Init(dbPath, testDimensions)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -557,7 +559,7 @@ func TestSearchWithFilter_CombinedFilters(t *testing.T) {
 func TestSearchWithFilter_NoResults(t *testing.T) {
 	dbPath := t.TempDir() + "/test.db"
 
-	db, err := Init(dbPath)
+	db, err := Init(dbPath, testDimensions)
 	if err != nil {
 		t.Fatal(err)
 	}
